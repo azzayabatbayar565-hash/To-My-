@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💘</title>
+<style>
+body {
+    background-image: url('https://i.imgur.com/RobYU1Q.jpeg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    font-family: 'Georgia', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    flex-direction: column;
+}
+
+#intro {
+    font-size: 20px;
+    color: #d63384;
+    text-shadow: 1px 1px 2px #ffa6c9;
+    margin-bottom: 20px;
+}
+
+.letter {
+    background-color: #fff8e7;
+    border: 3px solid #d2b48c;
+    border-radius: 15px;
+    padding: 50px;
+    width: 60%;
+    max-width: 700px;
+    box-shadow: 4px 6px 20px rgba(0,0,0,0.3);
+    color: #5b2c6f;
+    font-size: 22px;
+    line-height: 1.8;
+    text-align: center;
+    display: none;
+    position: relative;
+    z-index: 1;
+}
+
+button {
+    font-size: 18px;
+    padding: 12px 24px;
+    margin: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#yesBtn { background-color: #ff4d6d; color: white; }
+#yesBtn:hover { background-color: #e63956; }
+
+#noBtn { background-color: #9999ff; color: white; }
+#noBtn:hover { background-color: #6666cc; }
+
+#secondYesBtn { display: none; background-color: #ff4d6d; color: white; }
+#secondYesBtn:hover { background-color: #e63956; }
+
+#buttons { display: none; margin-top: 20px; }
+#answer { margin-top: 30px; font-size: 22px; color: #c9184a; display: none; }
+
+.heart {
+    position: absolute;
+    font-size: 24px;
+    color: #ff4d6d;
+    animation: floatUp 2s linear forwards;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity:1;}
+    100% { transform: translateY(-300px) scale(1.5); opacity:0;}
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: #ff4d6d;
+    opacity: 0.8;
+    animation: fall 3s linear forwards;
+}
+@keyframes fall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity:1;}
+    100% { transform: translateY(800px) rotate(360deg); opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="intro">💌 Huuurhun gvnjdee zoriulj hiilee 💌</div>
+
+<div class="letter">
+    <div id="text">Onji, will you be my Valentine? 😍</div>
+    <div id="buttons">
+        <button id="yesBtn">YES 💕</button>
+        <button id="noBtn">NO 😅</button>
+    </div>
+    <button id="secondYesBtn">ЗА, ЯАХАВ ТЭГИЙ 💖</button>
+    <div id="answer"></div>
+</div>
+
+<script>
+// Google Sheets Web App URL
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbNwzGAJIlTTwcQMjVu3LGUBa9OXkT0B9r9EKBo-F7z2lYwQl0UmCO0gTeek_Hhmrc/exec";
+
+// Typewriter effect
+const textContainer = document.getElementById('text');
+const letter = document.querySelector('.letter');
+let message = textContainer.textContent;
+textContainer.textContent = '';
+let index = 0;
+
+function typeWriter() {
+    if(index < message.length){
+        textContainer.innerHTML += message.charAt(index);
+        index++;
+        setTimeout(typeWriter, 60);
+    } else {
+        document.getElementById('buttons').style.display = 'block';
+    }
+}
+
+setTimeout(()=>{
+    letter.style.display = 'block';
+    typeWriter();
+}, 2000);
+
+function createHearts(){
+    for(let i=0;i<20;i++){
+        const heart=document.createElement("div");
+        heart.textContent="💖";
+        heart.className="heart";
+        heart.style.left=Math.random()*(letter.offsetWidth-30)+"px";
+        heart.style.top="0px";
+        heart.style.animationDuration=(1+Math.random()*2)+"s";
+        letter.appendChild(heart);
+        setTimeout(()=>heart.remove(),2000);
+    }
+}
+
+function createConfetti(){
+    for(let i=0;i<50;i++){
+        const c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*window.innerWidth+"px";
+        c.style.top="-20px";
+        c.style.backgroundColor=`hsl(${Math.random()*360},100%,70%)`;
+        c.style.animationDuration=(2+Math.random()*2)+"s";
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),3000);
+    }
+}
+
+function sendResponse(name, choice){
+    fetch(SCRIPT_URL,{
+        method:"POST",
+        body: JSON.stringify({name:name, choice:choice})
+    })
+    .then(res=>res.json())
+    .then(data=>console.log("Sheets response:", data))
+    .catch(err=>console.error("Error:", err));
+}
+
+// YES
+document.getElementById('yesBtn').onclick=()=>{
+    document.getElementById('answer').textContent="I am so happy 💖";
+    document.getElementById('answer').style.display='block';
+    document.getElementById('buttons').style.display='none';
+    createHearts();
+    createConfetti();
+    sendResponse("Onji","YES");
+};
+
+// NO
+document.getElementById('noBtn').onclick=()=>{
+    document.getElementById('answer').textContent="Bodood uz l dee, minii gvnj 😢😭💔";
+    document.getElementById('answer').style.display='block';
+    document.getElementById('buttons').style.display='none';
+    document.getElementById('secondYesBtn').style.display='inline-block';
+    sendResponse("Onji","NO");
+};
+
+// SECOND YES
+document.getElementById('secondYesBtn').onclick=()=>{
+    document.getElementById('answer').textContent="I knew it kkk 💖";
+    document.getElementById('secondYesBtn').style.display='none';
+    createHearts();
+    createConfetti();
+    sendResponse("Onji","SECOND YES");
+};
+</script>
+
+</body>
+</html>
